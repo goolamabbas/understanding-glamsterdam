@@ -1,6 +1,6 @@
 This guide is a live demonstration of [Choose your AI. Choose how it searches.](https://goolamabbas.github.io/separate-intelligence-and-search/) built inside a **single AI application** with the smallest sufficient set of retrieval providers.
 
-An earlier edition of this site (dated 30 September 2026) stitched together three separate frontier harnesses (Codex, Grok Build, and Claude Code) running four forced search providers each, producing a 71-minute reconciliation dossier. This 29 November 2026 edition replaces that setup completely to prove a leaner point: **one application, one synthesis model, and just two connected providers (Exa and the authenticated X API) can produce a deep, primary-source-grounded protocol report.**
+You do not need multiple AI subscriptions or a sprawling multi-agent pipeline to research a complex technical topic. **One application, one synthesis model, and just two connected providers (Exa and the authenticated X API) produced this primary-source-grounded protocol guide in six retrieval calls.**
 
 ---
 

@@ -245,7 +245,7 @@ const indexBody = `
     <a class="card" href="method.html">
       <span class="number">02 / RESEARCH METHOD</span>
       <h3>Exact retrieval ledger, sources, and limits.</h3>
-      <p>How one app, one model, and just two providers (Exa and X) replaced a three-harness workflow, and what traps primary retrieval caught.</p>
+      <p>How one app, one model, and just two providers (Exa and X) produced a primary-source protocol guide in six retrieval calls, and what traps retrieval caught.</p>
       <span class="card-link">Read how this was built →</span>
     </a>
   </div>
