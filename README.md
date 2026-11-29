@@ -10,7 +10,7 @@ A practical late-November 2026 guide to Ethereum's Glamsterdam network upgrade, 
 
 - **`index.html` (Main Guide, ~11 min read):** Where Glamsterdam stands as of 29 November 2026 (Sepolia live, Hoodi rescheduled to 15 December 2026 after the seven-week EIP-8037/8038 audit pause, early-2027 mainnet outlook), how ePBS, Block-Level Access Lists, and gas repricing fit together, what the November audits found, role-by-role checklists, and common myths debunked.
 - **`eips.html` (All 27 EIPs Reference):** Complete lookup table of all 20 Scheduled, 5 Networking, and 2 Informational EIPs tracked in EIP-7773, plus major exclusions moved to Hegotá.
-- **`method.html` (How It Was Built):** Exact single-app workflow in Factory Droid Desktop with Gemini 4 Neon (High reasoning) and the `multi-provider-research` skill routing 12 retrieval-only calls across Octen, Parallel, and the authenticated X API.
+- **`method.html` (How It Was Built):** Exact single-app workflow in Factory Droid Desktop with Gemini 4 Neon (High reasoning) and `multi-provider-research` (`v0.12.1`) routing 6 retrieval-only calls across 2 of 6 connected providers (Exa and the authenticated X API).
 
 ## Maintained sources
 

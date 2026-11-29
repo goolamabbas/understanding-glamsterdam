@@ -214,19 +214,19 @@ const indexBody = `
 <section class="research-feature" id="how-researched">
   <div>
     <p class="eyebrow">HOW THIS GUIDE WAS RESEARCHED</p>
-    <h2>One AI app. One model.<br>Three retrieval providers.</h2>
-    <p>Instead of stitching together multiple AI subscriptions or relying on generic built-in web snippets, this report was researched and written inside <strong>Factory Droid Desktop</strong> (an app that runs both open-weight and frontier models) using <strong>Gemini 4 Neon (High reasoning)</strong> and the free <a class="companion-link" href="https://github.com/goolamabbas/multi-provider-research" target="_blank" rel="noopener noreferrer">multi-provider-research<span class="ext-arrow" aria-hidden="true">&#x2197;</span><span class="sr-only"> (opens in a new tab)</span></a> skill.</p>
-    <p>The skill routed 12 retrieval-only calls across <strong>Octen</strong>, <strong>Parallel</strong>, and the <strong>authenticated X API</strong>, skipping three other connected providers once primary sources were covered, with zero provider-written prose.</p>
+    <h2>One AI app. One model.<br>Two retrieval providers.</h2>
+    <p>Instead of stitching together multiple AI subscriptions or relying on generic built-in web snippets, this report was researched and written inside <strong>Factory Droid Desktop</strong> (an app that runs both open-weight and frontier models) using <strong>Gemini 4 Neon (High reasoning)</strong> and the free <a class="companion-link" href="https://github.com/goolamabbas/multi-provider-research" target="_blank" rel="noopener noreferrer">multi-provider-research<span class="ext-arrow" aria-hidden="true">&#x2197;</span><span class="sr-only"> (opens in a new tab)</span></a> skill (<code>v0.12.1</code>).</p>
+    <p>The skill routed just <strong>6 retrieval-only calls</strong> across <strong>Exa</strong> and the <strong>authenticated X API</strong>, skipping four other connected providers once primary specs, PDFs, ACD call records, and core-developer posts were complete, with zero provider-written prose.</p>
     <div class="actions">
       <a class="button light" href="method.html">See the sources &amp; call ledger →</a>
       <a class="companion-link" href="https://goolamabbas.github.io/separate-intelligence-and-search/" target="_blank" rel="noopener noreferrer">Try this in your own AI app<span class="ext-arrow" aria-hidden="true">&#x2197;</span><span class="sr-only"> (opens in a new tab)</span></a>
     </div>
   </div>
   <div class="pipeline" aria-label="Single-application research workflow">
-    <div><small>1 · ROUTE RETRIEVAL (MULTI-PROVIDER-RESEARCH)</small><p>Octen · Parallel · Authenticated X</p><span class="pipeline-detail">12 retrieval-only calls · 3 of 6 connected providers</span></div>
+    <div><small>1 · ROUTE RETRIEVAL (MULTI-PROVIDER-RESEARCH v0.12.1)</small><p>Exa · Authenticated X</p><span class="pipeline-detail">6 retrieval-only calls · 2 of 6 connected providers</span></div>
     <span class="flow-arrow" aria-hidden="true">↓</span>
     <div><small>2 · SYNTHESIZE IN ONE APPLICATION</small><p><strong>Gemini 4 Neon</strong> <span class="harness-label">High reasoning</span></p><span class="pipeline-detail">Inside Factory Droid Desktop (supports open-weight &amp; frontier models)</span></div>
-    <p class="pipeline-note">Primary specs, ChainSecurity PDF, EF blog, ACDC #192 records, and core-dev X posts retrieved on ${SNAPSHOT_DATE}.</p>
+    <p class="pipeline-note">Primary specs, ChainSecurity PDF, EF blog, ACD records, Devcon 8 transcript, and core-dev X posts retrieved on ${SNAPSHOT_DATE}.</p>
   </div>
 </section>
 
@@ -245,7 +245,7 @@ const indexBody = `
     <a class="card" href="method.html">
       <span class="number">02 / RESEARCH METHOD</span>
       <h3>Exact retrieval ledger, sources, and limits.</h3>
-      <p>How one app and one model replaced a three-harness workflow, which three providers were selected and why, and what errors primary retrieval caught.</p>
+      <p>How one app, one model, and just two providers (Exa and X) replaced a three-harness workflow, and what traps primary retrieval caught.</p>
       <span class="card-link">Read how this was built →</span>
     </a>
   </div>
@@ -347,7 +347,7 @@ await writeFile(
     body: methodBody,
     active: 'method',
     description:
-      'How Understanding Glamsterdam was researched in one AI application (Factory Droid Desktop) with Gemini 4 Neon (High reasoning) and multi-provider-research across Octen, Parallel, and authenticated X.',
+      'How Understanding Glamsterdam was researched in one AI application (Factory Droid Desktop) with Gemini 4 Neon (High reasoning) and multi-provider-research v0.12.1 across Exa and authenticated X.',
   })
 );
 

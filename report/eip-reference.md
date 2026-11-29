@@ -1,4 +1,4 @@
-All **27 EIPs** tracked in [EIP-7773 (Hardfork Meta - Glamsterdam)](https://eips.ethereum.org/EIPS/eip-7773) and [Forkcast](https://forkcast.org/upgrade/glamsterdam/) as of **29 November 2026**, grouped by job so you can look up individual specifications without slogging through raw meta-lists.
+All **27 EIPs** tracked in [EIP-7773 (Hardfork Meta - Glamsterdam)](https://eips.ethereum.org/EIPS/eip-7773) as of **29 November 2026**, grouped by job so you can look up individual specifications without slogging through raw meta-lists.
 
 Note on scope count: EIP-7773 currently lists **20 Scheduled for Inclusion EIPs** (up from 18 in earlier September announcements because SSZ dependency specs **EIP-7495** and **EIP-7916** are now listed directly alongside EIP-7688), plus **5 Networking EIPs** and **2 Informational EIPs**.
 
