@@ -1,24 +1,16 @@
 # Understanding Glamsterdam
 
-A practical late-November 2026 guide to Ethereum's Glamsterdam network upgrade, researched and written inside a single AI application.
+[Open the interactive guide](https://goolamabbas.github.io/understanding-glamsterdam/)
 
-**Website:** https://goolamabbas.github.io/understanding-glamsterdam/
+Alice sends Ben 2 ETH. When can Ben spend it? Follow the same payment before and after Ethereum’s Glamsterdam upgrade. Compare delivery, check two dependent payments together, and see the fee for a first transfer and a repeat transfer.
 
-**Companion guide:** [Choose Your AI. Choose How It Searches.](https://goolamabbas.github.io/separate-intelligence-and-search/)
+## December 26, 2026 edition
 
-## What is in this site
+The current guide lives in `site/index.html`. Its diagrams, controls and styles are self-contained. The page cites the protocol documents, test network observations and dated prices used for the fee illustration. The link preview uses `site/share.png`.
 
-- **`index.html` (Main Guide, ~11 min read):** Where Glamsterdam stands as of 29 November 2026 (Sepolia live, Hoodi rescheduled to 15 December 2026 after the seven-week EIP-8037/8038 audit pause, early-2027 mainnet outlook), how ePBS, Block-Level Access Lists, and gas repricing fit together, what the November audits found, role-by-role checklists, and common myths debunked.
-- **`eips.html` (All 27 EIPs Reference):** Complete lookup table of all 20 Scheduled, 5 Networking, and 2 Informational EIPs tracked in EIP-7773, plus major exclusions moved to Hegotá.
-- **`method.html` (How It Was Built):** Exact single-app workflow in Factory Droid Desktop with Gemini 4 Neon (High reasoning) and `multi-provider-research` (`v0.12.1`) routing 6 retrieval-only calls across 2 of 6 connected providers (Exa and the authenticated X API).
+## November 29, 2026 archive
 
-## Maintained sources
-
-All three site pages and their downloadable Markdown editions are generated directly from:
-
-- `report/glamsterdam-guide.md`
-- `report/eip-reference.md`
-- `report/research-method.md`
+The [earlier guide](https://goolamabbas.github.io/understanding-glamsterdam/november.html), [EIP reference](https://goolamabbas.github.io/understanding-glamsterdam/eips.html) and [research method](https://goolamabbas.github.io/understanding-glamsterdam/method.html) retain their original historical context. The three Markdown files in `report/` supply those archive pages and downloads.
 
 ## Local preview
 

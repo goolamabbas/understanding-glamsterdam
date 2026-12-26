@@ -1,0 +1,1379 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Understanding Glamsterdam · What happens after you tap Send?</title>
+  <link rel="canonical" href="https://goolamabbas.github.io/understanding-glamsterdam/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="description" content="Follow a payment from Alice to Ben before and after Ethereum’s Glamsterdam upgrade. See when Ben can spend the ETH and why the first transfer can cost more.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Understanding Glamsterdam · What happens after you tap Send?">
+  <meta property="og:description" content="Follow a payment from Alice to Ben before and after Ethereum’s Glamsterdam upgrade. See when Ben can spend the ETH and why the first transfer can cost more.">
+  <meta property="og:url" content="https://goolamabbas.github.io/understanding-glamsterdam/">
+  <meta property="og:image" content="https://goolamabbas.github.io/understanding-glamsterdam/share.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ethereum symbol above the question “Alice taps Send. When can Ben spend the money?”">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Understanding Glamsterdam · What happens after you tap Send?">
+  <meta name="twitter:description" content="Follow a payment from Alice to Ben before and after Ethereum’s Glamsterdam upgrade. See when Ben can spend the ETH and why the first transfer can cost more.">
+  <meta name="twitter:image" content="https://goolamabbas.github.io/understanding-glamsterdam/share.png">
+  <meta name="twitter:image:alt" content="Alice taps Send. When can Ben spend the money?">
+  <style>
+    :root {
+      --bg: #faf9f5;
+      --surface: #ffffff;
+      --tint: #f2efe7;
+      --tint-2: #e7e2d5;
+      --ink: #171a1d;
+      --muted: #4a545e;
+      --subtle: #66707a;
+      --border: #ddd8cb;
+      --border-strong: #c4bdb0;
+      --teal: #0f6b6e;
+      --teal-soft: #e6f3f3;
+      --teal-border: #9bc8ca;
+      --amber: #9a4a06;
+      --amber-soft: #fdf2e6;
+      --amber-border: #e4bd90;
+      --red: #a93226;
+      --red-soft: #fceceb;
+      --red-border: #e5aca6;
+      --indigo: #2d4982;
+      --indigo-soft: #edf1fa;
+      --indigo-border: #b1c0e0;
+      --serif: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 2px rgba(23, 26, 29, 0.04), 0 6px 20px rgba(23, 26, 29, 0.04);
+      --measure: 40.5rem;
+      --wide: 49.5rem;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 1.0625rem;
+      line-height: 1.68;
+      text-rendering: optimizeLegibility;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--ink);
+      color: #fff;
+      padding: 0.7rem 1rem;
+      font-weight: 600;
+      text-decoration: none;
+      z-index: 100;
+    }
+    .skip-link:focus { left: 0.75rem; top: 0.75rem; border-radius: var(--radius-sm); }
+
+    a {
+      color: var(--teal);
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 2.5px;
+    }
+    a:hover { color: #094a4d; }
+    a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible {
+      outline: 3px solid var(--indigo);
+      outline-offset: 2px;
+    }
+
+    .num {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.92em;
+    }
+
+    /* Top Navigation Strip */
+    .topbar {
+      border-bottom: 1px solid var(--border);
+      background: rgba(250, 249, 245, 0.95);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: 0.55rem 1.25rem;
+    }
+    .topbar-inner {
+      max-width: var(--wide);
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.85rem;
+    }
+    .topbar-brand {
+      font-family: var(--serif);
+      font-weight: 600;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .topbar-links {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .topbar-links a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .topbar-links a:hover { color: var(--teal); text-decoration: underline; }
+
+    /* Hero */
+    .hero {
+      padding: 3.25rem 1.25rem 2.5rem;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #f4f0e5 0%, var(--bg) 100%);
+    }
+    .hero-inner, .chapter, .footer-inner {
+      max-width: var(--wide);
+      margin: 0 auto;
+    }
+
+    .kicker {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 0.55rem;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--serif);
+      font-weight: 600;
+      line-height: 1.22;
+      letter-spacing: -0.012em;
+      margin-top: 0;
+      color: var(--ink);
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4.8vw, 3rem);
+      margin-bottom: 1rem;
+      max-width: 19ch;
+    }
+
+    h2 {
+      font-size: clamp(1.45rem, 3vw, 1.92rem);
+      margin-bottom: 0.85rem;
+    }
+
+    h3 {
+      font-size: 1.15rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .lede {
+      font-size: clamp(1.1rem, 2vw, 1.24rem);
+      line-height: 1.6;
+      color: #272e35;
+      max-width: 39rem;
+      margin: 0 0 1.1rem;
+    }
+
+    .hero-meta {
+      font-size: 0.86rem;
+      color: var(--subtle);
+      margin: 0;
+    }
+
+    main { padding: 0 1.25rem 4rem; }
+
+    .chapter {
+      padding-top: 3rem;
+    }
+    .chapter + .chapter {
+      border-top: 1px solid var(--border);
+      margin-top: 3rem;
+    }
+
+    .prose { max-width: var(--measure); }
+    p { margin: 0 0 1.05rem; }
+
+    .src {
+      display: inline-block;
+      font-size: 0.76rem;
+      line-height: 1.2;
+      padding: 0.14rem 0.45rem;
+      margin-left: 0.14rem;
+      border-radius: 999px;
+      background: var(--tint);
+      border: 1px solid var(--border);
+      color: var(--teal);
+      text-decoration: none;
+      vertical-align: 0.08em;
+      white-space: nowrap;
+    }
+    .src:hover { background: var(--teal-soft); border-color: var(--teal-border); }
+
+    /* Visual Figures */
+    .figure {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.2rem;
+      margin: 1.65rem 0;
+    }
+    @media (min-width: 640px) { .figure { padding: 1.55rem; } }
+
+    .figure-title {
+      font-family: var(--serif);
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin: 0 0 0.25rem;
+    }
+    .figure-sub {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin: 0 0 1rem;
+      max-width: 43rem;
+    }
+
+    .svg-wrap { width: 100%; }
+    .svg-wrap svg { display: block; width: 100%; height: auto; }
+
+    .footnote {
+      font-size: 0.83rem;
+      color: var(--subtle);
+      margin: 0.85rem 0 0;
+      line-height: 1.5;
+    }
+
+    /* Four Stages Ribbon */
+    .stages-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.65rem;
+      margin: 1.35rem 0;
+    }
+    @media (min-width: 640px) {
+      .stages-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .stage-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--teal);
+      border-radius: var(--radius-sm);
+      padding: 0.8rem 0.9rem;
+    }
+    .stage-num {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--teal);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .stage-item strong {
+      display: block;
+      font-size: 0.95rem;
+      margin: 0.15rem 0 0.25rem;
+    }
+    .stage-item p {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.44;
+      margin: 0;
+    }
+
+    /* Controls & Tabs */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.95rem;
+    }
+    .btn-tab {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      font-weight: 500;
+      padding: 0.48rem 0.86rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-tab:hover { background: var(--tint-2); }
+    .btn-tab[aria-pressed="true"],
+    .btn-tab[aria-selected="true"] {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .btn-tab-red[aria-pressed="true"] { background: var(--red); border-color: var(--red); }
+    .btn-tab-amber[aria-pressed="true"] { background: var(--amber); border-color: var(--amber); }
+
+    /* Interactive Question Box */
+    .question-box {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--teal);
+      border-radius: var(--radius);
+      padding: 1.2rem 1.3rem;
+      margin: 1.4rem 0 1.65rem;
+      box-shadow: var(--shadow);
+    }
+    .question-title {
+      font-family: var(--serif);
+      font-size: clamp(1.14rem, 2.4vw, 1.32rem);
+      margin: 0 0 0.75rem;
+      line-height: 1.35;
+    }
+    .answer-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+      font-size: 0.93rem;
+    }
+    .answer-box p:last-child { margin-bottom: 0; }
+
+    .caption-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.95rem;
+      padding-top: 0.95rem;
+      border-top: 1px solid var(--border);
+    }
+    .fact-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.8rem 0.95rem;
+      font-size: 0.89rem;
+    }
+    .fact-box strong { display: block; margin-bottom: 0.2rem; color: var(--ink); }
+    .fact-box p { margin: 0; color: var(--muted); }
+
+    /* Quiet Evidence Note */
+    .evidence-strip {
+      background: var(--tint);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.15rem;
+      margin: 1.4rem 0;
+      max-width: var(--measure);
+      font-size: 0.93rem;
+    }
+    .evidence-strip strong { color: var(--ink); }
+    .evidence-strip p:last-child { margin-bottom: 0; }
+
+    /* Parallel Lanes */
+    .lanes-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+    @media (min-width: 680px) { .lanes-grid { grid-template-columns: 1fr 1fr; } }
+
+    .lane-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.95rem;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 0.16rem 0.5rem;
+      border-radius: 999px;
+      margin-bottom: 0.45rem;
+    }
+    .b-teal { background: var(--teal-soft); color: var(--teal); }
+    .b-amber { background: var(--amber-soft); color: var(--amber); }
+    .b-red { background: var(--red-soft); color: var(--red); }
+    .b-indigo { background: var(--indigo-soft); color: var(--indigo); }
+
+    .tx-step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.68rem 0.82rem;
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+    }
+    .tx-step.waiting { border-style: dashed; background: #f8f6f0; color: var(--muted); }
+    .tx-step.ok { border-color: var(--teal-border); background: var(--teal-soft); }
+    .tx-step.bad { border-color: var(--red-border); background: var(--red-soft); }
+    .tx-step strong { display: block; margin-bottom: 0.12rem; }
+
+    .bal-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem 0.55rem;
+      padding: 0.65rem 0.8rem;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      margin-top: 0.75rem;
+    }
+    .chip {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      background: var(--tint);
+      padding: 0.15rem 0.48rem;
+      border-radius: 6px;
+    }
+    .chip-teal { background: var(--teal-soft); color: var(--teal); font-weight: 600; }
+    .chip-red { background: var(--red-soft); color: var(--red); font-weight: 600; }
+
+    /* 4-Cell Comparison */
+    .snapshot-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem 1rem;
+      background: var(--tint);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.85rem;
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+    .snapshot-bar strong { color: var(--ink); }
+
+    .compare-matrix {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+    }
+    @media (min-width: 680px) { .compare-matrix { grid-template-columns: 1fr 1fr; } }
+
+    .payment-col {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+    .payment-col-head {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.55rem;
+    }
+    .payment-col-head h4 { margin: 0.2rem 0 0.15rem; font-size: 1.03rem; }
+    .payment-col-head p { margin: 0; font-size: 0.84rem; color: var(--muted); }
+
+    .rule-cell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.8rem 0.9rem;
+    }
+    .rule-cell.featured { background: var(--amber-soft); border-color: var(--amber-border); }
+    .rule-cell.calm { background: var(--teal-soft); border-color: var(--teal-border); }
+
+    .rule-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--subtle);
+      margin-bottom: 0.25rem;
+    }
+    .rule-cell.featured .rule-label { color: var(--amber); }
+    .rule-cell.calm .rule-label { color: var(--teal); }
+
+    .fee-main {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.3rem 0.55rem;
+      margin-bottom: 0.22rem;
+    }
+    .fee-cents {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.42rem;
+      font-weight: 700;
+    }
+    .fee-usd {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.81rem;
+      color: var(--muted);
+    }
+    .fee-gas { font-size: 0.84rem; color: var(--muted); line-height: 1.42; }
+
+    .scale-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--tint);
+      overflow: hidden;
+      margin-top: 0.45rem;
+      display: flex;
+    }
+    .scale-exec { background: var(--teal); height: 100%; }
+    .scale-state { background: var(--amber); height: 100%; }
+
+    .delta-banner {
+      margin-top: 0.9rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-sm);
+      background: var(--tint);
+      border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+      gap: 0.65rem 1rem;
+      font-size: 0.89rem;
+    }
+    .delta-banner strong { display: block; color: var(--ink); margin-bottom: 0.1rem; }
+
+    /* Two-Meter Slider */
+    .slider-wrap {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+      margin: 0.9rem 0 1rem;
+    }
+    .slider-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.35rem 0.75rem;
+      font-size: 0.88rem;
+      margin-bottom: 0.45rem;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--amber); cursor: pointer; }
+
+    .meter-group { display: flex; flex-direction: column; gap: 0.75rem; }
+    .meter-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.87rem;
+      margin-bottom: 0.25rem;
+    }
+    .meter-track {
+      height: 20px;
+      background: var(--tint);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .meter-fill { height: 100%; transition: width 0.2s ease; }
+    .meter-exec { background: var(--teal); }
+    .meter-state { background: var(--amber); }
+    .meter-over { background: var(--red); }
+
+    .verdict {
+      margin-top: 0.85rem;
+      padding: 0.8rem 0.95rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .verdict.over { background: var(--red-soft); border-color: var(--red-border); color: #6f1d15; }
+
+    /* Before/After Summary Table */
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.91rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      margin: 1.35rem 0;
+    }
+    .summary-table th, .summary-table td {
+      padding: 0.75rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    .summary-table th {
+      background: var(--tint);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .summary-table tr:last-child td { border-bottom: none; }
+    @media (max-width: 640px) {
+      .summary-table, .summary-table thead, .summary-table tbody, .summary-table th, .summary-table td, .summary-table tr {
+        display: block;
+      }
+      .summary-table thead { display: none; }
+      .summary-table tr { border-bottom: 1px solid var(--border-strong); padding: 0.5rem 0; }
+      .summary-table td { border-bottom: none; padding: 0.3rem 0.85rem; }
+      .summary-table td::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--subtle);
+        margin-bottom: 0.1rem;
+      }
+    }
+
+    /* Calendar & Roles & Details */
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+      margin: 1.3rem 0;
+    }
+    @media (min-width: 640px) { .calendar-grid { grid-template-columns: 1fr 1fr; } }
+
+    .cal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--teal);
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.1rem;
+    }
+    .cal-card.separate { border-top-color: var(--indigo); }
+    .cal-date {
+      font-family: var(--mono);
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--teal);
+      margin-bottom: 0.25rem;
+    }
+    .cal-card.separate .cal-date { color: var(--indigo); }
+
+    .role-panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.15rem;
+      font-size: 0.94rem;
+    }
+    .role-panel ul { margin: 0.45rem 0 0; padding-left: 1.15rem; }
+    .role-panel li { margin-bottom: 0.4rem; }
+
+    details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.88rem 1.05rem;
+      margin: 0.8rem 0;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--ink);
+    }
+    details[open] summary { margin-bottom: 0.75rem; }
+
+    .glossary-grid, .eip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+      gap: 0.65rem;
+      margin-top: 0.65rem;
+    }
+    .g-card, .eip-bucket {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.85rem;
+      font-size: 0.87rem;
+    }
+    .g-card strong { display: block; color: var(--ink); margin-bottom: 0.15rem; }
+    .g-card p { margin: 0; color: var(--muted); line-height: 1.44; }
+    .eip-bucket h4 { margin: 0 0 0.3rem; font-size: 0.85rem; font-family: var(--sans); font-weight: 700; }
+    .eip-list { font-family: var(--mono); font-size: 0.81rem; color: var(--teal); line-height: 1.55; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--tint);
+      padding: 1.75rem 1.25rem 3rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; }
+    }
+
+.topbar{position:static}.topbar-inner,.topbar-links{flex-wrap:wrap;gap:.7rem 1rem}.hero{padding-block:2.5rem}.hero h1{max-width:21ch}
+.moneytrail,.sketch,#track{background:#e4f2ee;border-radius:14px;color:#104f50;padding:1.3rem}
+.moneytrail{display:flex;align-items:center;max-width:38rem;gap:1rem;margin:1.4rem 0}
+.moneytrail strong{display:block;font-family:var(--mono);font-size:1.15em}
+.travel{flex:1;text-align:center;border-bottom:2px dashed #137878;position:relative;font-size:.9em}
+.travel:after{content:'›';position:absolute;right:-2px;bottom:-17px;font-size:25px}
+.journey>div{display:grid;grid-template-columns:13rem 1fr;gap:2rem;align-items:start;margin:2rem 0;border-top:1px solid #ddd6ca;padding-top:1.6rem}
+.journey h3{margin:0;font:700 1.5rem var(--serif)}.journey p{margin:.7rem 0}
+.sketch{display:grid;text-align:center;gap:.45rem;padding:1.1rem .6rem;font-size:.88rem}
+.sketch b{font-family:var(--mono);background:white;padding:.5rem;border-radius:6px}
+.select{color:#2d4982;background:#e7eef8}
+#track>div{display:grid;grid-template-columns:5rem 1fr;gap:.6rem;padding:.7rem 0}#track>div+div{border-top:1px solid #96bcb6}
+#track b{font-family:var(--mono)}
+details{scroll-margin-top:1rem} summary{line-height:1.5} .chapter{padding-block:2.6rem}
+@media(max-width:720px){.journey>div{grid-template-columns:1fr;gap:.8rem}.sketch{max-width:100%}.moneytrail{gap:.5rem;padding:.9rem;font-size:.84rem}.topbar-links{font-size:.8rem}.topbar-brand{white-space:normal}.topbar-inner{display:block}.topbar-links{margin-top:.5rem;display:flex;flex-wrap:wrap}.topbar-links a{font-size:.8rem}body *{min-width:0;overflow-wrap:anywhere}#track{padding:.7rem}#track>div{grid-template-columns:4.1rem 1fr}.src,.num{white-space:normal}}
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <nav class="topbar" aria-label="Quick navigation">
+    <div class="topbar-inner">
+      <a class="topbar-brand" href="#">Understanding Glamsterdam</a>
+      <div class="topbar-links">
+        <a href="#today">Today</a>
+        <a href="#after">After Glamsterdam</a>
+        <a href="#rewind">First payment</a>
+        <a href="#whos-who">Who’s who</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-inner">
+<div class="kicker">Understanding Glamsterdam · Ethereum’s next upgrade</div>
+<h1>Alice taps Send. When can Ben spend the money?</h1>
+<p class="lede">Alice is sending Ben 2 ETH. Her wallet says <em>Pending</em>. Ben’s still shows the 1 ETH he had this morning. What has to happen for Ben’s balance to reach 3 ETH?</p>
+<div class="moneytrail" aria-label="Alice sends two ETH to Ben, whose balance starts at one ETH"><span>Alice<strong>Send 2 ETH</strong></span><span class="travel">Pending</span><span>Ben<strong>1 → 3 ETH?</strong></span></div>
+<p class="hero-meta">We’ll follow this payment twice. First on Ethereum today, then under the rules scheduled for 26 January 2027. Written 26 December 2026.</p>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- CHAPTER 1: PRE-GLAMSTERDAM -->
+    <section class="chapter" id="today">
+      <div class="prose">
+<div class="kicker">01 · Before Glamsterdam</div>
+<h2>What left Alice’s phone?</h2>
+<p>Her wallet used a secret key to sign a message. In effect, “Pay 2 ETH from my address to Ben’s.” Other people can check that Alice authorised the payment without ever seeing her secret key. That signed instruction is a <strong>transaction</strong>.</p>
+<p>There’s no single computer in charge of updating Ben’s balance. Many computers, called <strong>nodes</strong>, keep their own copies of Ethereum’s records. They need to agree which instructions to follow, and in what order.</p>
+<p>Here’s one common route. Alice’s wallet sends her instruction to a node, which shares it with others. While it waits, it might be one of many payments competing for a place in the next batch.</p>
+      </div>
+
+<div class="journey">
+<div><div class="sketch"><span>···</span><b>Alice → Ben &nbsp; 2 ETH</b><span>···</span></div><section><h3>Who chooses the batch?</h3><p>Every 12 seconds there’s an opportunity to publish a new entry in Ethereum’s history. The turn is called a <strong>slot</strong>. The entry is a <strong>block</strong>. A slot can pass without a block, and Alice’s payment might wait several turns.</p>
+<p>For this turn a specialist called a <strong>builder</strong> has spotted Alice’s payment and included it in an ordered batch. Alice can offer a tip to get her payment included. Collecting tips from many transactions gives the builder a reason to put a batch together.</p></section></div>
+<div><div class="sketch select"><span>Validators</span><b>● &nbsp; ● &nbsp; ◉ &nbsp; ● &nbsp; ●</b><span>↑</span><strong>Proposer this turn</strong></div><section><h3>Who can publish it?</h3>
+<p>People put ETH at stake to run software that votes on Ethereum’s history. Each voting identity is a <strong>validator</strong>. Breaking certain rules can cost its operator some of that ETH.</p>
+<p>Each turn Ethereum picks one validator to propose a block. That’s the <strong>proposer</strong>. It could assemble the batch itself. Here the builder offers to pay the proposer to choose its batch. <strong>That’s a separate payment.</strong> Alice’s 2 ETH still go to Ben.</p>
+<details><summary>Why do they often use an intermediary?</summary><p>Suppose a builder spots a chance to buy something on one exchange and sell it for more on another. If someone else sees those trades before committing to the batch, they could try to make the profit themselves. The proposer wants to be sure the builder will deliver. Today an intermediary called a <strong>relay</strong> can check the offer and show the proposer a summary. Once the proposer signs, the relay releases the full block to the network. Both sides depend on the relay to do its job.</p></details></section></div>
+<div><div class="sketch check"><span>Ben’s balance</span><b>1 + 2 = 3 ETH</b><strong>✓ Payment succeeded</strong></div><section><h3>Who checks Ben’s balance?</h3><p>Nodes receive the block with its transactions. They check Alice’s signature and available funds and run the instructions for themselves. Running them is called <strong>execution</strong>. If this transfer succeeds, Ben’s balance rises to 3 ETH in their copies of the records.</p>
+<p>A group of validators assigned to this turn uses those checks to vote on which block to build on next. Each block points back to an earlier one. Together they form the chain.</p></section></div></div>
+<div class="prose"><h3>Can Ben spend it now?</h3>
+<p>Yes, if the payment succeeded on the chain the network currently follows. Ben can use that updated balance in a later transaction. There’s still a chance the network switches to a competing recent block. Later votes give the payment a stronger guarantee called <strong>finality</strong>. Reversing it then would require a major failure of Ethereum’s safeguards.</p>
+<p class="footnote">Explore <a href="https://ethereum.org/developers/docs/consensus-mechanisms/pos/">how Ethereum checks a payment</a> and <a href="https://ethresear.ch/t/epbs-distilled/25800">what the relay does</a>.</p>
+<h3>Why change any of this?</h3><p>Those first votes are due about four seconds into the turn. The block must travel across the network and the voters’ computers have to run the transactions in that short window. Put more payments in a block and slower machines can struggle to keep up. What if some of the checks could happen later?</p>
+        </p>
+      </div>
+    </section>
+
+    <!-- CHAPTER 2: POST-GLAMSTERDAM (SPLITTING THE BLOCK) -->
+    <section class="chapter" id="after">
+      <div class="prose">
+<div class="kicker">02 · After Glamsterdam</div><h2>Same payment, two deliveries</h2>
+<p>Replay the same turn. The proposer now sends a block identifying the exact batch the builder has promised, along with its payment offer. The builder sends the transactions separately. Ethereum calls this second delivery the <strong>execution payload</strong>.
+        </p>
+      </div>
+
+      <div class="question-box" aria-labelledby="quiz-q">
+<div class="kicker">Pause between deliveries</div><p class="question-title" id="quiz-q">The block has arrived. Is that enough to count Ben’s extra 2 ETH?</p>
+        <div class="controls" role="group" aria-label="Choose your answer">
+          <button type="button" class="btn-tab" data-quiz="yes" aria-pressed="false">Yes — if the block arrived, Ben has it</button>
+<button type="button" class="btn-tab" data-quiz="wait" aria-pressed="false">No, we still need the transactions</button>
+        </div>
+        <div class="answer-box" id="quiz-answer" aria-live="polite">
+<p>Ben started with 1 ETH. What can his wallet establish so far?</p>
+        </div>
+      </div>
+
+      <div class="prose">
+        <p>
+Remember the separate payment the builder offered the proposer? Ethereum can now use funds the builder has deposited to enforce that promise. Today a relay often acts as their intermediary. They can now settle up without trusting it to handle the payment. A relay can still help the proposer compare competing offers. <a href="https://eips.ethereum.org/EIPS/eip-7732" class="src">Builder payment rules</a>
+        </p>
+        <p>
+<strong>By 3 seconds</strong>, validators are due to vote on the block identifying the batch. <strong>By 6 seconds</strong>, the builder should have delivered the transactions. <strong>By 9 seconds</strong>, a separate group of validators reports whether the data arrived in time.</p>
+<p><strong>When must the actual payments check out?</strong> Checks can finish <strong>after the nine-second vote</strong>. A node must finish them before it accepts the next block that uses those results. The earlier votes don’t make a wrong balance valid. If the batch is missing or invalid, the earlier block can remain in the chain without the payments taking effect. <a href="https://eips.ethereum.org/EIPS/eip-7732" class="src">How the votes work</a>
+        </p>
+      </div>
+
+      <!-- INTERACTIVE 12-SECOND SLOT TIMELINE -->
+      <div class="figure" aria-labelledby="fig-slot-title">
+        <h3 class="figure-title" id="fig-slot-title">The same 12-second turn: before vs. after Glamsterdam</h3>
+<p class="figure-sub">Compare all three outcomes. Times mark deadlines within the same 12 seconds. Transactions can arrive earlier, even before the first vote.</p>
+
+        <div class="controls" role="group" aria-label="Slot timeline view">
+          <button type="button" class="btn-tab" data-slot="before" aria-pressed="false">Before Glamsterdam</button>
+          <button type="button" class="btn-tab" data-slot="normal" aria-pressed="true">After: ordinary delivery</button>
+          <button type="button" class="btn-tab btn-tab-red" data-slot="missing" aria-pressed="false">After: transactions never arrive</button>
+        </div>
+
+<div id="track" aria-live="polite"></div>
+
+        <div class="caption-grid" id="slot-caption" aria-live="polite"></div>
+
+        <p class="footnote">
+Timing from the <a href="https://raw.githubusercontent.com/ethereum/consensus-specs/master/configs/mainnet.yaml">network settings</a>. None of these times promises when a wallet will update.
+        </p>
+      </div>
+
+      <div class="prose">
+<h3>Did Ben get paid a second sooner?</h3>
+        <p>
+          On 15 December 2026, Ethereum upgraded <strong>Hoodi</strong>—a public test network—to Glamsterdam. A week later, <a href="https://ethpandaops.io/posts/hoodi-glamsterdam/" rel="noopener noreferrer">ethPandaOps (22 December)</a> reported what happened:
+        </p>
+      </div>
+
+      <div class="evidence-strip">
+        <p>
+Before the change, 95% of observed blocks arrived within <strong>2.8 seconds</strong>. Afterwards it took <strong>1.8 seconds</strong>. But what arrived had changed. The stopwatch could stop while the transactions were still on their way. Relay use and voting deadlines changed too. This measurement can’t tell us when Ben could spend his ETH.
+        </p>
+        <p>
+In <strong>0.47% of turns</strong> a block stayed on the chain without its transactions. About three quarters of those cases came from four operators and the researchers’ test builder. In another 7% of turns there was no block at all.
+        </p>
+        <p>
+Most batches in this trial were small. We can’t use that 0.47% to predict what will happen on Ethereum’s live network.
+        </p>
+      </div>
+
+      <div class="prose">
+        <p>
+A payment that never ran is different from a confirmed payment disappearing. Ben still has his original 1 ETH. Alice’s instruction could be included in a later block.
+        </p>
+      </div>
+    </section>
+
+    <!-- CHAPTER 3: PARALLEL CHECKING (BEN SPENDS 2.5 ETH) -->
+    <section class="chapter" id="parallel">
+      <div class="prose">
+<div class="kicker">03 · Checking the order</div><h2>Can Ben spend money he’s about to receive?</h2>
+<p>Extra time helps if we want to fit more payments into a block. Could a computer also save time by checking two payments at once? Consider two that depend on each other.
+        </p>
+        <p>
+Ben has 1 ETH. Alice is sending him 2. He wants to pay Cara 2.5. For this example, imagine Alice and Ben arrange for both signed instructions to reach a builder together, in that order. Ben can sign in advance even though a typical wallet might make him wait. What matters is his balance when the second instruction runs. We’ll leave fees out of the arithmetic.
+        </p>
+        <p>
+Today, the straightforward way to check Ben’s payment is to run Alice’s first. That tells us Ben now has <strong>3 ETH</strong>. If we started with the old balance, we’d wrongly conclude he couldn’t pay Cara.
+        </p>
+        <p>
+With Glamsterdam the builder must also supply an <strong>index</strong> showing which records each transaction touches and how they change. One part of the computer can start checking Ben’s payment using the claimed 3 ETH while another checks Alice’s. The computer must check the index too. Try giving it a wrong balance below. <a class="src" href="https://eips.ethereum.org/EIPS/eip-7928">Block-level access lists</a>
+        </p>
+      </div>
+
+      <div class="figure" aria-labelledby="fig-par-title">
+        <h3 class="figure-title" id="fig-par-title">Checking two back-to-back transfers: Alice → Ben → Cara</h3>
+        <p class="figure-sub">Starting balances (fees set aside): Alice <span class="num">5.0 ETH</span>, Ben <span class="num">1.0 ETH</span>, Cara <span class="num">0.0 ETH</span>. Payment 1 sends <span class="num">2.0 ETH</span> to Ben; Payment 2 immediately sends <span class="num">2.5 ETH</span> from Ben to Cara.</p>
+
+        <div class="controls" role="group" aria-label="Choose checking method">
+          <button type="button" class="btn-tab" data-par="serial" aria-pressed="false">Before: one by one</button>
+          <button type="button" class="btn-tab" data-par="bal" aria-pressed="true">After · side by side</button>
+          <button type="button" class="btn-tab btn-tab-red" data-par="lie" aria-pressed="false">Try an incorrect balance</button>
+        </div>
+
+        <div id="par-stage" aria-live="polite"></div>
+
+<details><summary>What does checking in parallel cost, and how much time can it save?</summary><p>Nodes have to download and verify the extra index. The benefit depends on how the software divides up the work.</p><p>
+          <strong>How much faster?</strong> A <a href="https://ethresear.ch/t/which-transaction-first-ordering-parallel-execution-under-eip-7928-measured-on-mainnet/26399" rel="noopener noreferrer">December experiment</a> replayed <span class="num">300</span> historical mainnet blocks in memory across eight threads under EIP-7928. Starting heavier transactions first ran <strong>7–12% faster</strong> than starting in block order (both already parallel). It left out disk reads and merging results, and <span class="num">5</span> of <span class="num">69,213</span> gas results differed from receipts—evidence that client scheduling matters, not an estimate of network-wide speedup.
+</p></details>
+      </div>
+    </section>
+
+    <!-- CHAPTER 4: THE REWIND (FIRST-TIME ADDRESS + DOLLARS + TWO METERS) -->
+    <section class="chapter" id="rewind">
+      <div class="prose">
+        <div class="kicker">04 · Rewind Alice’s payment</div>
+        <h2>What if this were the very first ETH Ben had ever received?</h2>
+        <p>
+Let’s replay the payment with one change. There’s no payment to Cara this time. Instead of starting with 1 ETH, Ben is using a new address. Ethereum has no record for it yet.
+        </p>
+        <p>
+<strong>How did Ben get an address to give Alice?</strong>
+        </p>
+        <p>
+Ben’s wallet can generate a pair of keys on his phone, even offline. One stays secret and lets him sign payments. The wallet calculates his address from the public key. He taps <em>Receive</em> and shares the address with Alice. He never had to register it. <a class="src" href="https://ethereum.org/developers/docs/accounts/">How addresses work</a>
+        </p>
+        <p>
+Alice sends 2 ETH today and 2 ETH again tomorrow. The first payment creates a balance record that computers may need to keep for years. The second just updates it. Why should both cost the same?
+        </p>
+        <p>
+Ethereum counts the work a transaction requires in units called <strong>gas</strong>. Multiply the units by the price per unit to get the fee. Today these simple transfers each use 21,000 units. Glamsterdam adds a charge when a new record is needed. What would Alice actually pay?
+        </p>
+      </div>
+
+      <!-- 4-CELL COMPARISON -->
+      <div class="figure" aria-labelledby="fig-cost-title">
+        <h3 class="figure-title" id="fig-cost-title">Two payments to Ben: before vs. after Glamsterdam</h3>
+<p class="figure-sub">These are Alice’s estimated fees in US cents. We use the same December prices in both scenarios to isolate the effect of the new rules.</p>
+
+<details><summary>What prices did we use?</summary><div class="snapshot-bar">          <span><strong>Dated inputs:</strong> <span class="num">$1,570.56</span>/ETH · <span class="num">0.07739</span> gwei/gas</span>          <span>Indexed snapshot from 26 Dec 2026, 03:52:38 UTC (block <span class="num">26,711,964</span>) via <a href="https://logicencoder.com/ethereum-transaction-costs" rel="noopener noreferrer">Logic Encoder</a> (a moving tracker; opening the live link shows different times)</span></div><p>A gwei is one billionth of an ETH. Multiply the gas units by 0.07739, divide by a billion, then multiply by $1,570.56. Both payments are plain ETH transfers with no extra data, code or special wallet features. <a href="https://ethereum.org/developers/docs/gas/">Gas and fees</a> · <a href="https://eips.ethereum.org/EIPS/eip-2780">Worked examples</a></p></details>
+
+        <div class="compare-matrix" role="region" aria-label="Before and after cost comparison for first and repeat ETH transfers">
+          <div class="payment-col">
+            <div class="payment-col-head">
+              <span class="badge b-amber">Payment 1 · Record must be created</span>
+              <h4>Alice’s first transfer to Ben</h4>
+              <p>Ethereum has no account record for Ben yet.</p>
+            </div>
+
+            <div class="rule-cell">
+              <div class="rule-label">Before Glamsterdam</div>
+              <div class="fee-main">
+                <span class="fee-cents">0.255¢</span>
+                <span class="fee-usd">($0.00255 USD)</span>
+              </div>
+<div class="fee-gas"><span class="num">21,000</span> gas total</div>
+              <div class="scale-bar" aria-hidden="true"><div class="scale-exec" style="width:10.3%"></div></div>
+            </div>
+
+            <div class="rule-cell featured">
+              <div class="rule-label">After Glamsterdam</div>
+              <div class="fee-main">
+                <span class="fee-cents">2.487¢</span>
+                <span class="fee-usd">($0.02487 USD)</span>
+              </div>
+              <div class="fee-gas"><span class="num">204,600</span> gas = <span class="num">21,000</span> execution + <span class="num">183,600</span> state (<span class="num">120 × 1,530</span>)</div>
+              <div class="scale-bar" aria-hidden="true">
+                <div class="scale-exec" style="width:10.3%"></div>
+                <div class="scale-state" style="width:89.7%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="payment-col">
+            <div class="payment-col-head">
+              <span class="badge b-teal">Payment 2 · Record already exists</span>
+              <h4>Alice’s repeat transfer to Ben</h4>
+              <p>Ben remains funded; no new record is needed.</p>
+            </div>
+
+            <div class="rule-cell">
+              <div class="rule-label">Before Glamsterdam</div>
+              <div class="fee-main">
+                <span class="fee-cents">0.255¢</span>
+                <span class="fee-usd">($0.00255 USD)</span>
+              </div>
+              <div class="fee-gas"><span class="num">21,000</span> gas total</div>
+              <div class="scale-bar" aria-hidden="true"><div class="scale-exec" style="width:10.3%"></div></div>
+            </div>
+
+            <div class="rule-cell calm">
+              <div class="rule-label">After Glamsterdam</div>
+              <div class="fee-main">
+                <span class="fee-cents">0.255¢</span>
+                <span class="fee-usd">($0.00255 USD)</span>
+              </div>
+              <div class="fee-gas"><span class="num">21,000</span> execution + <span class="num">0</span> state = <span class="num">21,000</span> gas total</div>
+              <div class="scale-bar" aria-hidden="true"><div class="scale-exec" style="width:10.3%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="delta-banner">
+          <div>
+            <strong>In gas units: almost 10×</strong>
+            <span class="num">21,000 → 204,600</span> when creating Ben’s record.
+          </div>
+          <div>
+            <strong>In US dollars here: ~2.2¢ extra</strong>
+            <span class="num">+$0.02232</span> USD at this snapshot—paid once while Ben stays funded.
+          </div>
+          <div>
+            <strong>The extra charge ends</strong>
+            Payment 2 returns straight to <span class="num">21,000</span> gas (<span class="num">0.255¢</span>).
+          </div>
+        </div>
+
+        <p class="footnote">
+Under Glamsterdam, <a href="https://eips.ethereum.org/EIPS/eip-2780">the new transfer rules</a> and <a href="https://eips.ethereum.org/EIPS/eip-8037">storage prices</a> count a new account as 120 bytes at 1,530 gas per byte. That adds 183,600 gas. Actual fees will vary with prices. <a href="https://github.com/ethereum/execution-specs/blob/master/src/ethereum/forks/amsterdam/vm/gas.py">Reference calculation</a>
+        </p>
+      </div>
+
+      <div class="prose">
+        <p>
+<strong>Why make the first payment more expensive if the goal is to handle more payments?</strong> Running a calculation takes time now. Creating a record also takes space later. If Ethereum simply allowed more work per block without accounting for that space, the database could become too costly for many people to keep on their machines.</p><p>Under <a href="https://eips.ethereum.org/EIPS/eip-8037">the new rules</a>, Alice pays for both kinds of work. For the block as a whole, Ethereum keeps two separate totals. Whichever reaches its limit first fills the block. The <a href="https://github.com/ethereum/consensus-specs/blob/master/configs/mainnet.yaml">recommended limit</a> is 200 million gas on each meter. This is how the three changes fit together. Ethereum gives nodes more time, helps them check payments in parallel and puts a separate limit on how much new information they have to keep.
+        </p>
+      </div>
+
+<details><summary>Try filling a block with first payments</summary>      <div class="figure" aria-labelledby="fig-tank-title">
+<h3 class="figure-title" id="fig-tank-title">Keep the number of transfers fixed. Change who gets paid.</h3>
+<p class="figure-sub">Imagine 1,200 plain ETH transfers to 1,200 different people. Each uses 21,000 execution gas. Only those creating new accounts also use 183,600 storage gas. We’ll use the <a href="https://eips.ethereum.org/EIPS/eip-8261">recommended limit</a> for this illustration.</p>
+
+        <div class="controls" role="group" aria-label="Block mix presets">
+<button type="button" class="btn-tab" data-preset="0" aria-pressed="true">All already funded</button>
+<button type="button" class="btn-tab" data-preset="1200" aria-pressed="false">All first payments</button>
+        </div>
+
+        <div class="slider-wrap">
+          <div class="slider-head">
+<label for="fresh-slider">How many need new records?</label>
+<span class="num" id="fresh-readout">0 new accounts</span>
+          </div>
+<input id="fresh-slider" type="range" min="0" max="1200" step="50" value="0">
+        </div>
+
+        <div class="meter-group" aria-live="polite">
+          <div>
+            <div class="meter-head">
+              <span><strong>Execution meter</strong> (temporary math)</span>
+              <span class="num" id="m-exec-txt"></span>
+            </div>
+            <div class="meter-track"><div class="meter-fill meter-exec" id="m-exec-bar"></div></div>
+          </div>
+          <div>
+            <div class="meter-head">
+              <span><strong>State-creation meter</strong> (long-lived records)</span>
+              <span class="num" id="m-state-txt"></span>
+            </div>
+            <div class="meter-track"><div class="meter-fill meter-state" id="m-state-bar"></div></div>
+          </div>
+        </div>
+
+        <div class="verdict" id="tank-verdict" aria-live="polite"></div>
+</div></details>
+
+      <div class="prose">
+<h3>When can two cents stop a payment?</h3>
+        <p>
+Imagine a wallet that always allows exactly 21,000 gas for a simple transfer. Even if Alice has plenty of ETH, that allowance would be too small for the first payment. A program running on Ethereum, called a <strong>smart contract</strong>, may have its own limits written into its code.
+        </p>
+        <p>
+Concerns about programs that relied on the old rules <a href="https://blog.ethereum.org/2026/11/06/glamsterdam-8037-8038">delayed the Hoodi test</a>. Developers eventually <a href="https://blog.ethereum.org/en/2026/12/01/glamsterdam-hoodi-reschedule">proceeded without changing those rules</a>. Some applications may still need updates.
+        </p>
+      </div>
+    </section>
+
+    <!-- CHAPTER 5: THE BIG PICTURE, DATES, ROLES & OPTIONAL REFERENCE -->
+    <section class="chapter" id="summary">
+      <div class="prose">
+        <div class="kicker">05 · Back to Ben’s wallet</div>
+        <h2>Before, after, and the trade-offs</h2>
+        <p>
+The answer to Ben’s question stays the same. He can use the 2 ETH once the transfer succeeds on the chain his wallet follows. What changes is how much work the network can check before it gets there, and what it charges Alice to create a new record.
+        </p>
+      </div>
+
+      <table class="summary-table" aria-label="Summary of Ethereum before and after Glamsterdam">
+        <thead>
+          <tr>
+            <th>Question</th>
+            <th>Before Glamsterdam</th>
+            <th>After Glamsterdam</th>
+            <th>The trade-off</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-label="Question"><strong>When is the work due?</strong></td>
+<td data-label="Before">Nodes receive the transactions with the block and check them before the first vote.</td>
+<td data-label="After">The first vote can precede the transactions. A separate group votes on delivery.</td>
+<td data-label="Trade-off">More time to check, but a block can survive without its transactions.</td>
+          </tr>
+          <tr>
+<td data-label="Question"><strong>Can the checks run together?</strong></td>
+<td data-label="Before">The usual approach checks Alice’s payment before Ben’s.</td>
+<td data-label="After">The index lets a node check both payments together.</td>
+            <td data-label="Trade-off">Extra bandwidth and verification work to send and check the index.</td>
+          </tr>
+          <tr>
+            <td data-label="Question"><strong>What about long-lived records?</strong></td>
+            <td data-label="Before">Funding a brand-new address costs the same 21,000 gas as an existing one.</td>
+<td data-label="After">Alice pays extra when a new record is needed. The block measures new storage separately.</td>
+<td data-label="Trade-off">More room for calculations while limiting new storage. Old software with fixed allowances may fail.</td>
+          </tr>
+        </tbody>
+      </table>
+
+<div class="figure" aria-labelledby="role-title">
+        <h3 class="figure-title" id="role-title">Do you need to do anything?</h3>
+<p class="figure-sub">What changes for you depends on how you use Ethereum.</p>
+        <div class="controls" role="tablist" aria-label="Choose your role">
+          <button type="button" class="btn-tab" role="tab" id="tab-holder" aria-selected="true" aria-controls="role-panel" data-role="holder">Ordinary ETH user</button>
+          <button type="button" class="btn-tab" role="tab" id="tab-operator" aria-selected="false" aria-controls="role-panel" data-role="operator">Node / validator operator</button>
+          <button type="button" class="btn-tab" role="tab" id="tab-dev" aria-selected="false" aria-controls="role-panel" data-role="dev">App / contract developer</button>
+        </div>
+        <div class="role-panel" id="role-panel" role="tabpanel" aria-labelledby="tab-holder" aria-live="polite"></div>
+      </div>
+
+      <!-- OPTIONAL PROGRESSIVE DEPTH DRAWERS -->
+      <details><summary>When are the rules scheduled to change?</summary>      <div class="prose" style="margin-top:1.75rem;">
+        <h3>Two separate dates in January 2027</h3>
+<p>Ethereum groups 32 turns into a round called an epoch. The network uses those round numbers to schedule changes. Mainnet is the live network where real ETH moves.</p>
+      </div>
+
+      <div class="calendar-grid" aria-label="January 2027 mainnet calendar">
+        <div class="cal-card separate">
+          <div class="cal-date">7 January 2027 · Epoch 501,248</div>
+          <h4 style="margin:0 0 0.35rem; font-size:1.05rem;">EIP-8560 (separate earlier change)</h4>
+          <p style="margin:0; font-size:0.91rem; color:var(--muted);">
+A <a href="https://eips.ethereum.org/EIPS/eip-8560">separate change</a> temporarily suspends a penalty for conflicting validator votes. It has its own activation date.
+          </p>
+        </div>
+        <div class="cal-card">
+          <div class="cal-date">26 January 2027 · 14:40:23 UTC · Epoch 505,600</div>
+          <h4 style="margin:0 0 0.35rem; font-size:1.05rem;">Glamsterdam Mainnet Upgrade</h4>
+          <p style="margin:0; font-size:0.91rem; color:var(--muted);">
+See the <a href="https://github.com/ethereum/consensus-specs/blob/master/configs/mainnet.yaml">Ethereum network settings</a> and <a href="https://ethpandaops.io/posts/hoodi-glamsterdam/">Hoodi report</a>.
+          </p>
+        </div>
+</div></details>
+
+      <details id="whos-who">
+        <summary>Who’s who in plain English (optional quick reference)</summary>
+        <div class="glossary-grid">
+<div class="g-card"><strong>Validator</strong><p>A voting identity backed by ETH at stake. One computer can operate many validators.</p></div><div class="g-card"><strong>Node</strong><p>A computer running Ethereum software to follow and check the chain. It can do this without voting.</p></div><div class="g-card"><strong>Block and payload</strong><p>A block is an entry in Ethereum’s history. The payload contains its ordered transactions and associated data.</p></div>
+          <div class="g-card"><strong>Proposer</strong><p>The single validator randomly picked to publish the block for a specific 12-second slot.</p></div>
+          <div class="g-card"><strong>Builder</strong><p>A specialist who packs transactions into a block and bids to pay the proposer to publish it.</p></div>
+<div class="g-card"><strong>Relay</strong><p>An intermediary that checks builders’ offers and helps publish the chosen batch.</p></div>
+          <div class="g-card"><strong>Committee</strong><p>A small chosen group of validators checking whether a builder’s transactions arrived on time.</p></div>
+<div class="g-card"><strong>Slot and epoch</strong><p>A slot is a 12-second opportunity to publish a block. An epoch is 32 slots.</p></div><div class="g-card"><strong>Gas</strong><p>The unit used to count computation and storage work.</p></div>
+        </div>
+      </details>
+
+      <details>
+<summary>Which changes are included in Glamsterdam?</summary>
+        <p style="font-size:0.9rem; color:var(--muted);">
+Each Ethereum Improvement Proposal (EIP) has a reference number.           <a href="https://eips.ethereum.org/EIPS/eip-7773" rel="noopener noreferrer">EIP-7773</a> lists <strong>20</strong> scheduled proposals, <strong>5</strong> networking items, and <strong>2</strong> informational items. The Foundation’s <a href="https://blog.ethereum.org/en/2026/12/01/glamsterdam-hoodi-reschedule" rel="noopener noreferrer">1 December post</a> listed 18; the two extra entries in EIP-7773 are <strong>EIP-7495</strong> and <strong>EIP-7916</strong>, explicitly adopted by <a href="https://eips.ethereum.org/EIPS/eip-7688" rel="noopener noreferrer">EIP-7688</a> without implying two extra user features.
+        </p>
+        <div class="eip-grid">
+          <div class="eip-bucket"><h4>Block production &amp; access lists (3)</h4><div class="eip-list">7732 · 8282 · 7928</div></div>
+          <div class="eip-bucket"><h4>Resource prices &amp; gas accounting (6)</h4><div class="eip-list">2780 · 7778 · 7976 · 7981 · 8037 · 8038</div></div>
+          <div class="eip-bucket"><h4>Contract behaviour &amp; dev features (6)</h4><div class="eip-list">7708 · 7843 · 7954 · 7997 · 8024 · 8246</div></div>
+          <div class="eip-bucket"><h4>Consensus &amp; validator rules (5)</h4><div class="eip-list">7495 · 7688 · 7916 · 8045 · 8061</div></div>
+        </div>
+      </details>
+
+      <details>
+<summary>What remains uncertain?</summary>
+        <ul style="font-size:0.89rem; color:var(--muted); padding-left:1.15rem; margin:0;">
+<li>Before updating a node, check your software provider’s latest instructions. The scheduled dates reflect the settings available on 26 December.</li>
+<li>The test network carried much smaller batches than the live network usually handles. The parallel checking experiment left out reading data from disk and combining results.</li>
+          <li>Dollar illustrations use an indexed 26 Dec 2026 03:52:38 UTC snapshot from <a href="https://logicencoder.com/ethereum-transaction-costs" rel="noopener noreferrer">Logic Encoder</a> (block 26,711,964: $1,570.56/ETH, 0.07739 gwei/gas); the live tracker reflects different times.</li>
+        </ul>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <strong>Understanding Glamsterdam</strong> · 26 December 2026 · <a href="november.html">November archive</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* 1. Gut-Check Question */
+      var quizBtns = document.querySelectorAll("[data-quiz]");
+      var quizAns = document.getElementById("quiz-answer");
+      quizBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          quizBtns.forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+          btn.setAttribute("aria-pressed", "true");
+          if (btn.getAttribute("data-quiz") === "yes") {
+            quizAns.innerHTML =
+"<p><strong>His balance still shows 1 ETH.</strong> The block identifies the batch, but his node needs the actual instructions to check what Alice sent and whether it worked. Even before the upgrade, arrival alone never proved success.</p>";
+          } else {
+            quizAns.innerHTML =
+"<p><strong>Exactly.</strong> Until the transactions arrive and run successfully, Ben has just his original 1 ETH. If the batch never arrives, Alice’s transfer could still be included in a later block.</p>";
+          }
+        });
+      });
+
+var slotCap=document.getElementById("slot-caption");var slotBtns=document.querySelectorAll("[data-slot]");
+function drawSlot(mode){
+const old=mode==='before', lost=mode==='missing';
+const rows=old?[['Start','The block and the ordered transactions arrive together.'],['By 4 s','Voters check the transactions before voting on the block.']]:[['By 3 s','Validators vote on the block identifying the promised batch.'],['By 6 s',lost?'The deadline passes. The promised transactions never arrive.':'The builder delivers the transactions. Nodes can check the payments.'],['By 9 s',lost?'The assigned group reports the missing batch.':'The assigned group reports whether the batch arrived in time.']];
+document.getElementById('track').innerHTML=rows.map(([t,x])=>'<div><b>'+t+'</b><span>'+x+'</span></div>').join('');
+slotCap.innerHTML='<div class="fact-box"><strong>Ben’s balance after this turn</strong><p>'+(lost?'1 ETH. The block can stay in the chain without this batch.':'3 ETH, assuming the payment succeeds and stays on the chain.')+'</p></div><div class="fact-box"><strong>'+(old?'The squeeze':lost?'What went missing':'What the vote means')+'</strong><p>'+(old?'Checking every transaction has to fit before the first vote.':lost?'The payment never ran here. No settled money disappeared.':'The delivery vote tells us the data arrived. It does not certify the result of Alice’s transfer.')+'</p></div>';
+}
+
+      slotBtns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          slotBtns.forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+          b.setAttribute("aria-pressed", "true");
+          drawSlot(b.getAttribute("data-slot"));
+        });
+      });
+      drawSlot("normal");
+
+      /* 3. Parallel Checking Workbench */
+      var parStage = document.getElementById("par-stage");
+      var parBtns = document.querySelectorAll("[data-par]");
+
+      function renderPar(mode) {
+        if (mode === "serial") {
+          parStage.innerHTML =
+            '<div class="lanes-grid">' +
+              '<div class="lane-card"><span class="badge b-teal">Step 1 · First check</span><div class="tx-step ok"><strong>Check Payment 1: Alice → Ben (+2.0 ETH)</strong>Ben: 1.0 → 3.0 ETH. Valid.</div></div>' +
+              '<div class="lane-card"><span class="badge b-amber">Step 2 · Second check waits</span><div class="tx-step waiting"><strong>Waiting for Payment 1…</strong>Before Payment 1 finishes, Ben only shows 1.0 ETH—not enough to send 2.5 ETH.</div><div class="tx-step"><strong>Then check Payment 2: Ben → Cara (2.5 ETH)</strong>Ben: 3.0 → 0.5 ETH. Valid.</div></div>' +
+            '</div>' +
+            '<div class="bal-strip"><strong>End balances (fees aside):</strong> <span class="chip">Alice 3.0</span> <span class="chip chip-teal">Ben 0.5</span> <span class="chip chip-teal">Cara 2.5</span></div>';
+        } else if (mode === "bal") {
+          parStage.innerHTML =
+            '<div class="bal-strip" style="margin-top:0; margin-bottom:0.75rem;"><strong>What the builder’s index claims</strong> <span class="chip chip-teal">After payment 1 → Ben = 3.0 ETH</span> <span class="chip">After payment 2 → Ben = 0.5, Cara = 2.5</span></div>' +
+            '<div class="lanes-grid">' +
+              '<div class="lane-card"><span class="badge b-teal">At once · First check</span><div class="tx-step ok"><strong>Check Payment 1: Alice → Ben (+2.0 ETH)</strong>Result: Ben = 3.0 ETH. Matches the index.</div></div>' +
+              '<div class="lane-card"><span class="badge b-teal">At once · Second check</span><div class="tx-step ok"><strong>Check Payment 2: Ben → Cara (2.5 ETH)</strong>Starts right away from claimed Ben = 3.0 ETH → leaves Ben 0.5, Cara 2.5.</div></div>' +
+            '</div>' +
+            '<div class="bal-strip"><strong>Verified &amp; identical:</strong> <span class="chip">Alice 3.0</span> <span class="chip chip-teal">Ben 0.5</span> <span class="chip chip-teal">Cara 2.5</span> <span style="color:#4a545e;">(Order stayed fixed; only checking ran together.)</span></div>';
+        } else {
+          parStage.innerHTML =
+            '<div class="bal-strip" style="margin-top:0; margin-bottom:0.75rem; background:#fceceb; border-color:#e5aca6;"><strong>False index claim:</strong> <span class="chip chip-red">After payment 1 → Ben = 9.0 ETH (wrong)</span></div>' +
+            '<div class="lanes-grid">' +
+              '<div class="lane-card"><span class="badge b-teal">First check checks Payment 1</span><div class="tx-step ok"><strong>Checking the first instruction</strong>Ben had 1 ETH. Alice sent 2 ETH. That would give Ben 3 ETH.</div></div>' +
+              '<div class="lane-card"><span class="badge b-red">Verification catches mismatch</span><div class="tx-step bad"><strong>Invalid batch</strong>The index says 9 ETH. The first check gives 3 ETH. Nodes reject the batch, so neither payment in it takes effect.</div></div>' +
+            '</div>';
+        }
+      }
+
+      parBtns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          parBtns.forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+          b.setAttribute("aria-pressed", "true");
+          renderPar(b.getAttribute("data-par"));
+        });
+      });
+      renderPar("bal");
+
+      /* 4. Two-Meter Block Slider */
+      var slider = document.getElementById("fresh-slider");
+      var presetBtns = document.querySelectorAll("[data-preset]");
+      var LIMIT = 200000000;
+
+      function fmtM(n) { return (n / 1000000).toFixed(1) + "M"; }
+
+      function renderTank(freshCount) {
+var execGas = 1200 * 21000;
+        var stateGas = freshCount * 183600;
+        var eff = Math.max(execGas, stateGas);
+
+        var ePct = (execGas / LIMIT) * 100;
+        var sPct = (stateGas / LIMIT) * 100;
+        var effPct = (eff / LIMIT) * 100;
+
+        document.getElementById("fresh-readout").textContent = freshCount.toLocaleString("en-US") + " fresh accounts";
+        document.getElementById("m-exec-txt").textContent = fmtM(execGas) + " / 200.0M (" + ePct.toFixed(1) + "%)";
+        document.getElementById("m-state-txt").textContent = fmtM(stateGas) + " / 200.0M (" + sPct.toFixed(1) + "%)";
+
+        var eBar = document.getElementById("m-exec-bar");
+        var sBar = document.getElementById("m-state-bar");
+        eBar.style.width = Math.min(ePct, 100).toFixed(1) + "%";
+        sBar.style.width = Math.min(sPct, 100).toFixed(1) + "%";
+        eBar.className = "meter-fill " + (execGas > LIMIT ? "meter-over" : "meter-exec");
+        sBar.className = "meter-fill " + (stateGas > LIMIT ? "meter-over" : "meter-state");
+
+        var v = document.getElementById("tank-verdict");
+        var ruler = (stateGas > execGas) ? "state-creation gas" : "execution gas";
+        if (eff > LIMIT) {
+          v.className = "verdict over";
+v.innerHTML='<strong>Too many new records for one block.</strong> They would need '+fmtM(stateGas)+' gas. Some payments must wait even though the calculation work still fits.';
+        } else {
+          v.className = "verdict";
+v.innerHTML='<strong>'+effPct.toFixed(1)+'% full.</strong> The higher meter sets the limit. The same 1,200 transfers always use 25.2 million execution gas.';
+        }
+      }
+
+      slider.addEventListener("input", function () {
+        var val = parseInt(slider.value, 10);
+        presetBtns.forEach(function (b) {
+          b.setAttribute("aria-pressed", parseInt(b.getAttribute("data-preset"), 10) === val ? "true" : "false");
+        });
+        renderTank(val);
+      });
+
+      presetBtns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          var val = parseInt(b.getAttribute("data-preset"), 10);
+          slider.value = val;
+          presetBtns.forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+          b.setAttribute("aria-pressed", "true");
+          renderTank(val);
+        });
+      });
+renderTank(0);
+
+      /* 5. Role Switcher */
+      var roleTabs = document.querySelectorAll("[data-role]");
+      var rolePanel = document.getElementById("role-panel");
+      var roles = {
+        holder: {
+          badge: '<span class="badge b-teal">Sending ETH</span>',
+          items: [
+'You do not need to move your ETH for this upgrade (<a href="https://blog.ethereum.org/en/2026/12/01/glamsterdam-hoodi-reschedule">Foundation FAQ</a>).',
+'A fee estimate can depend on whether the recipient already has an account record. That can make the second transfer to the same address cheaper.'
+
+          ]
+        },
+        operator: {
+          badge: '<span class="badge b-indigo">Check both activation dates</span>',
+          items: [
+'Two separate changes are scheduled for January. Check which software versions support both 7 January and 26 January.',
+'Look for releases of both programs your node uses, one for running transactions and one for following the chain.',
+'Check how they handle the <a href="https://eips.ethereum.org/EIPS/eip-8261">recommended gas limit</a> and the new voting deadlines.'
+          ]
+        },
+        dev: {
+badge:'<span class="badge b-amber">Check fixed spending limits</span>',
+          items: [
+'Check whether your software always allows exactly 21,000 gas for a transfer. Test a first payment and a repeat payment separately.',
+'Check the limits written inside your smart contracts too. A higher allowance in the wallet may not change those.',
+'Read the <a href="https://blog.ethereum.org/2026/08/24/glamsterdam-repricing-testing">developer advisory</a> and the <a href="https://blog.ethereum.org/2026/11/06/glamsterdam-8037-8038">follow-up investigation</a>.'
+          ]
+        }
+      };
+
+      function showRole(k) {
+        var r = roles[k];
+        rolePanel.setAttribute("aria-labelledby", "tab-" + k);
+        rolePanel.innerHTML = r.badge + "<ul>" + r.items.map(function (i) { return "<li>" + i + "</li>"; }).join("") + "</ul>";
+      }
+
+roleTabs.forEach(function (t,i) {
+ t.addEventListener("keydown",function(e){if(['ArrowRight','ArrowLeft','Home','End'].includes(e.key)){e.preventDefault();const j=e.key==='Home'?0:e.key==='End'?2:(i+(e.key==='ArrowRight'?1:2))%3;roleTabs[j].focus();roleTabs[j].click()}});
+        t.addEventListener("click", function () {
+          roleTabs.forEach(function (x) { x.setAttribute("aria-selected", "false"); });
+          t.setAttribute("aria-selected", "true");
+          showRole(t.getAttribute("data-role"));
+        });
+      });
+      showRole("holder");
+    })();
+  </script>
+  <script>
+    function openReference() {
+      if (location.hash === '#whos-who') {
+        const reference = document.getElementById('whos-who');
+        reference.open = true;
+        reference.scrollIntoView();
+      }
+    }
+    window.addEventListener('hashchange', openReference);
+    document.querySelector('a[href="#whos-who"]').addEventListener('click', () => {
+      document.getElementById('whos-who').open = true;
+    });
+    openReference();
+  </script>
+</body>
+</html>

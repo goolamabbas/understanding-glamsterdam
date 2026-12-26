@@ -14,6 +14,8 @@
 !/site/build.mjs
 !/site/styles.css
 !/site/favicon.svg
+!/site/index.html
+!/site/share.png
 !/report/
 /report/*
 !/report/glamsterdam-guide.md

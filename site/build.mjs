@@ -101,7 +101,8 @@ function visibleWordCount(html) {
 function shell({ title, body, active, description, page = active }) {
   const canonical = `${SITE_BASE}${page === 'index' ? '' : `${page}.html`}`;
   const navItems = [
-    ['index', 'index.html', 'Guide'],
+    ['index', 'index.html', 'Current guide'],
+    ['november', 'november.html', 'November guide'],
     ['eips', 'eips.html', 'EIP Reference'],
     ['method', 'method.html', 'How It Was Built'],
   ];
@@ -126,6 +127,7 @@ function shell({ title, body, active, description, page = active }) {
 <meta property="og:description" content="${escapeHtml(description)}">
 <meta property="og:url" content="${canonical}">
 <meta name="twitter:card" content="summary">
+<meta name="robots" content="noindex,follow">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -136,6 +138,7 @@ function shell({ title, body, active, description, page = active }) {
   <nav aria-label="Main navigation">${navHtml}</nav>
 </header>
 <main id="main">
+<p class="intro-links"><strong>Archive · ${SNAPSHOT_DATE}</strong> · <a href="index.html">Read the current interactive guide →</a></p>
 ${body}
 </main>
 <footer>
@@ -155,7 +158,7 @@ ${body}
 await rm(out, { recursive: true, force: true });
 await mkdir(new URL('downloads/', out), { recursive: true });
 
-// 1. Main Guide (index.html)
+// Keep the dated guide and its original reference material together.
 const guideMd = sourceText['report/glamsterdam-guide.md'];
 const guide = renderMarkdown(guideMd);
 const guideWords = visibleWordCount(guide.html);
@@ -253,15 +256,29 @@ const indexBody = `
 `;
 
 await writeFile(
-  new URL('index.html', out),
+  new URL('november.html', out),
   shell({
-    title: 'A practical guide to Ethereum’s upgrade',
+    title: 'November 2026 archive',
     body: indexBody,
-    active: 'index',
+    active: 'november',
     description:
       'A practical late-November 2026 guide to Ethereum’s Glamsterdam upgrade: Sepolia and Hoodi status, ePBS, BALs, gas repricing, the November contract audits, and role-by-role checklists.',
   })
 );
+
+// Keep incoming deep links to the November edition working.
+const current = await read('site/index.html');
+checkPrivacy(current, 'site/index.html');
+if (/private offline prototype|<del>/i.test(current)) {
+  throw new Error('Unexpected draft label or deletion in the public guide.');
+}
+const archiveIds = [...indexBody.matchAll(/ id="([^"]+)"/g)].map((match) => match[1]);
+const legacyLinks = `<script>
+    if (${JSON.stringify(archiveIds)}.includes(location.hash.slice(1))) {
+      location.replace('november.html' + location.hash);
+    }
+  </script>`;
+await writeFile(new URL('index.html', out), current.replace('</head>', legacyLinks + '\n</head>'));
 
 // 2. Per-EIP Reference Page (eips.html)
 const eipsMd = sourceText['report/eip-reference.md'];
@@ -352,7 +369,12 @@ await writeFile(
 );
 
 // Copy static assets & downloads
-const manifest = [];
+const manifest = [{
+  file: 'index.html',
+  source: 'site/index.html',
+  words: visibleWordCount(current.split('<body>')[1].split('<script>')[0]),
+  sha256: createHash('sha256').update(current).digest('hex'),
+}];
 const renderedByPath = {
   'report/glamsterdam-guide.md': guide.html,
   'report/eip-reference.md': eips.html,
@@ -369,12 +391,12 @@ for (const path of sources) {
   });
 }
 
-for (const file of ['styles.css', 'favicon.svg']) {
+for (const file of ['styles.css', 'favicon.svg', 'share.png']) {
   await copyFile(new URL(`site/${file}`, root), new URL(file, out));
 }
 await writeFile(new URL('.nojekyll', out), '');
 await writeFile(new URL('source-manifest.json', out), JSON.stringify(manifest, null, 2) + '\n');
 
 console.log(
-  `Built 3 pages (index.html [${guideWords} words, ~${guideMinutes} min], eips.html, method.html) + 3 Markdown downloads in _site/.`
+  `Built 4 pages (index.html, november.html [${guideWords} words, ~${guideMinutes} min], eips.html, method.html) + 3 Markdown downloads in _site/.`
 );
